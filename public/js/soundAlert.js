@@ -6,7 +6,7 @@
  * vibration (when supported), and a timestamped log entry.
  */
 
-import { getFriendlyMediaError, getSelectedAudioConstraints, stopStreamTracks } from './devices.js';
+import { getFriendlyMediaError, getMediaStreamSafe, stopStreamTracks } from './devices.js';
 
 export function initSoundAlert({ setGlobalStatus, showToast, registerStopper }) {
   const toggleBtn = document.getElementById('sound-alert-toggle-btn');
@@ -86,9 +86,7 @@ export function initSoundAlert({ setGlobalStatus, showToast, registerStopper }) 
 
   async function startWatch() {
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: getSelectedAudioConstraints()
-      });
+      stream = await getMediaStreamSafe({ audio: true });
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioCtx();

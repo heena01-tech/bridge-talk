@@ -45,6 +45,41 @@ export function getSelectedVideoConstraints() {
     : { width: { ideal: 640 }, height: { ideal: 480 } };
 }
 
+export function isMediaHardwareError(err) {
+  return [
+    'NotAllowedError',
+    'PermissionDeniedError',
+    'NotFoundError',
+    'DevicesNotFoundError',
+    'NotReadableError',
+    'TrackStartError',
+    'OverconstrainedError',
+    'SecurityError'
+  ].includes(err?.name || '');
+}
+
+/**
+ * Request mic or camera safely: if a saved deviceId was unplugged
+ * (OverconstrainedError), automatically retry with the default device.
+ */
+export async function getMediaStreamSafe({ audio = false, video = false }) {
+  const constraints = {};
+  if (audio) constraints.audio = getSelectedAudioConstraints();
+  if (video) constraints.video = getSelectedVideoConstraints();
+
+  try {
+    return await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (err) {
+    if (err?.name === 'OverconstrainedError') {
+      const fallback = {};
+      if (audio) fallback.audio = true;
+      if (video) fallback.video = { width: { ideal: 640 }, height: { ideal: 480 } };
+      return navigator.mediaDevices.getUserMedia(fallback);
+    }
+    throw err;
+  }
+}
+
 export function stopStreamTracks(stream) {
   if (!stream) return;
   for (const track of stream.getTracks()) {
@@ -211,9 +246,7 @@ export function initDevices({ setGlobalStatus, showToast, registerStopper }) {
 
     clearFix();
     try {
-      micStream = await navigator.mediaDevices.getUserMedia({
-        audio: getSelectedAudioConstraints()
-      });
+      micStream = await getMediaStreamSafe({ audio: true });
       await refreshPermissions();
       await populateDeviceLists();
 
@@ -261,13 +294,12 @@ export function initDevices({ setGlobalStatus, showToast, registerStopper }) {
 
     clearFix();
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: getSelectedVideoConstraints()
-      });
+      camStream = await getMediaStreamSafe({ video: true });
       await refreshPermissions();
       await populateDeviceLists();
 
       camVideo.srcObject = camStream;
+      await camVideo.play().catch(() => {});
       camPlaceholder.hidden = true;
       camTestBtn.textContent = 'Stop Camera Preview';
       statusEl.textContent = 'Camera preview active';

@@ -64,13 +64,20 @@ const DEFAULT_DATA = {
   conversations: [],
   medical: {
     fullName: '',
+    dateOfBirth: '',
+    preferredLanguage: '',
+    accessibilityNeeds: '',
+    homeAddress: '',
     bloodType: '',
     allergies: '',
     medications: '',
     conditions: '',
     emergencyContactName: '',
     emergencyContactPhone: '',
+    secondaryContactName: '',
+    secondaryContactPhone: '',
     notes: '',
+    includePersonalInQr: false,
     updatedAt: null
   }
 };
@@ -419,7 +426,12 @@ app.delete('/api/conversations', asyncRoute(async (req, res) => {
 // Medical ID: GET / POST
 // ---------------------------------------------------------------------------
 app.get('/api/medical', asyncRoute(async (req, res) => {
-  const medical = await readJsonFile('medical');
+  const saved = await readJsonFile('medical');
+  const medical = {
+    ...DEFAULT_DATA.medical,
+    ...(saved && typeof saved === 'object' ? saved : {}),
+    includePersonalInQr: Boolean(saved?.includePersonalInQr)
+  };
   res.json({ medical });
 }));
 
@@ -427,13 +439,20 @@ app.post('/api/medical', asyncRoute(async (req, res) => {
   const body = req.body || {};
   const medical = {
     fullName: cleanText(body.fullName, 100),
+    dateOfBirth: cleanText(body.dateOfBirth, 40),
+    preferredLanguage: cleanText(body.preferredLanguage, 80),
+    accessibilityNeeds: cleanText(body.accessibilityNeeds, 160),
+    homeAddress: cleanText(body.homeAddress, 240),
     bloodType: cleanText(body.bloodType, 20),
     allergies: cleanText(body.allergies, 300),
     medications: cleanText(body.medications, 300),
     conditions: cleanText(body.conditions, 300),
     emergencyContactName: cleanText(body.emergencyContactName, 100),
     emergencyContactPhone: cleanText(body.emergencyContactPhone, 40),
+    secondaryContactName: cleanText(body.secondaryContactName, 100),
+    secondaryContactPhone: cleanText(body.secondaryContactPhone, 40),
     notes: cleanText(body.notes, 400),
+    includePersonalInQr: Boolean(body.includePersonalInQr),
     updatedAt: new Date().toISOString()
   };
 

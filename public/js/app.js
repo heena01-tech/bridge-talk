@@ -23,6 +23,10 @@ const panels = document.querySelectorAll('.feature-panel');
 const navList = document.getElementById('nav-list');
 const mobileNavToggle = document.getElementById('mobile-nav-toggle');
 const quickDeviceCheckBtn = document.getElementById('quick-device-check-btn');
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const themeIconSun = document.getElementById('theme-icon-sun');
+const themeIconMoon = document.getElementById('theme-icon-moon');
+const themeToggleLabel = document.getElementById('theme-toggle-label');
 const themeButtons = document.querySelectorAll('.theme-pill[data-theme-choice]');
 
 const globalStatusLine = document.getElementById('global-status-line');
@@ -93,6 +97,23 @@ function applyTheme(themeName) {
   document.documentElement.setAttribute('data-theme', chosen);
   localStorage.setItem('bridgetalk-theme', chosen);
 
+  const isDark = chosen === 'dark';
+  if (themeToggleBtn) {
+    themeToggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    themeToggleBtn.setAttribute(
+      'aria-label',
+      isDark ? 'Dark mode active. Switch to light mode' : 'Light mode active. Switch to dark mode'
+    );
+    themeToggleBtn.title = isDark ? 'Dark mode (click for light)' : 'Light mode (click for dark)';
+  }
+  if (themeIconSun && themeIconMoon) {
+    themeIconSun.hidden = isDark;
+    themeIconMoon.hidden = !isDark;
+  }
+  if (themeToggleLabel) {
+    themeToggleLabel.textContent = isDark ? 'Dark' : 'Light';
+  }
+
   themeButtons.forEach((btn) => {
     const active = btn.getAttribute('data-theme-choice') === chosen;
     btn.classList.toggle('is-active', active);
@@ -111,6 +132,13 @@ mobileNavToggle.addEventListener('click', () => {
   const open = navList.classList.toggle('is-open');
   mobileNavToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'paper' : 'dark');
+  });
+}
 
 themeButtons.forEach((btn) => {
   btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice')));

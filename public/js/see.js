@@ -7,7 +7,7 @@
  */
 
 import { speakText } from './speak.js';
-import { getFriendlyMediaError, getSelectedVideoConstraints, stopStreamTracks } from './devices.js';
+import { getFriendlyMediaError, getMediaStreamSafe, stopStreamTracks } from './devices.js';
 
 let tesseractLoadPromise = null;
 
@@ -79,9 +79,7 @@ export function initSee({ setGlobalStatus, showToast, registerStopper }) {
 
     try {
       previewImg.hidden = true;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: getSelectedVideoConstraints()
-      });
+      stream = await getMediaStreamSafe({ video: true });
       video.srcObject = stream;
       await video.play();
       placeholder.hidden = true;

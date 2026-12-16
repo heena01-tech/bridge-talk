@@ -131,6 +131,13 @@ export function initConversation({ setGlobalStatus, showToast, registerStopper }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         stopConvMic();
         showToast(getFriendlyMediaError({ name: 'NotAllowedError' }, 'Microphone'));
+      } else if (event.error === 'audio-capture') {
+        stopConvMic();
+        showToast('No microphone audio detected. Check Device Check.');
+      } else if (event.error === 'network') {
+        stopConvMic();
+        statusEl.textContent = 'Speech service unreachable (check internet)';
+        showToast('Chrome speech recognition needs an active internet connection.');
       }
     };
 
