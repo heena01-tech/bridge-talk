@@ -12,7 +12,12 @@
 
 import { api } from './api.js';
 import { speakText } from './speak.js';
-import { getFriendlyMediaError, getSelectedVideoConstraints, stopStreamTracks } from './devices.js';
+import {
+  getFriendlyMediaError,
+  getMediaStreamSafe,
+  isMediaHardwareError,
+  stopStreamTracks
+} from './devices.js';
 
 // Built-in MediaPipe gesture names mapped to plain spoken words
 export const BUILTIN_GESTURE_WORDS = {
@@ -181,15 +186,23 @@ export function initSign({ setGlobalStatus, showToast, registerStopper, onSignsC
       'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm'
     );
 
-    gestureRecognizer = await GestureRecognizer.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath:
-          'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',
-        delegate: 'GPU'
-      },
-      runningMode: 'VIDEO',
-      numHands: 1
-    });
+    const modelUrl =
+      'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+
+    try {
+      gestureRecognizer = await GestureRecognizer.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: modelUrl, delegate: 'GPU' },
+        runningMode: 'VIDEO',
+        numHands: 1
+      });
+    } catch {
+      // Fallback to CPU if WebGL/GPU delegate is unavailable on this laptop
+      gestureRecognizer = await GestureRecognizer.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: modelUrl, delegate: 'CPU' },
+        runningMode: 'VIDEO',
+        numHands: 1
+      });
+    }
 
     return gestureRecognizer;
   }
@@ -299,9 +312,7 @@ export function initSign({ setGlobalStatus, showToast, registerStopper, onSignsC
     try {
       await ensureModelLoaded();
       statusEl.textContent = 'Starting camera…';
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: getSelectedVideoConstraints()
-      });
+      stream = await getMediaStreamSafe({ video: true });
       video.srcObject = stream;
       await video.play();
       placeholder.hidden = true;
@@ -312,11 +323,11 @@ export function initSign({ setGlobalStatus, showToast, registerStopper, onSignsC
       detectionLoop();
     } catch (err) {
       stopSignCamera();
-      if (err?.name) {
+      if (isMediaHardwareError(err)) {
         showToast(getFriendlyMediaError(err, 'Camera'));
         statusEl.textContent = 'Camera blocked or unavailable';
       } else {
-        showToast('Could not load MediaPipe hand model. Check internet connection for CDN.');
+        showToast(`Could not load MediaPipe hand model: ${err?.message || 'Check internet for CDN.'}`);
         statusEl.textContent = 'Hand model failed to load';
       }
     }
@@ -428,6 +439,7 @@ export function initSign({ setGlobalStatus, showToast, registerStopper, onSignsC
   teachRecordBtn.addEventListener('pointerdown', startTeachingRecording);
   teachRecordBtn.addEventListener('pointerup', finishTeachingRecording);
   teachRecordBtn.addEventListener('pointerleave', finishTeachingRecording);
+  teachRecordBtn.addEventListener('pointercancel', finishTeachingRecording);
   teachRecordBtn.addEventListener('keydown', startTeachingRecording);
   teachRecordBtn.addEventListener('keyup', finishTeachingRecording);
 

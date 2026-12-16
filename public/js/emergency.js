@@ -98,6 +98,11 @@ export function initEmergency({ showToast, registerStopper }) {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeEmergencyModal();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) {
+      closeEmergencyModal();
+    }
+  });
 
   // -------------------------------------------------------------------------
   // SOS Alarm (Hold 2 seconds) + GPS shareable link

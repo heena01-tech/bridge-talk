@@ -104,7 +104,16 @@ export function initListen({ setGlobalStatus, showToast, registerStopper }) {
         showToast(msg);
       } else if (event.error === 'audio-capture') {
         stopListening();
+        statusEl.textContent = 'No microphone detected';
         showToast('No microphone audio detected. Check Device Check.');
+      } else if (event.error === 'network') {
+        stopListening();
+        statusEl.textContent = 'Speech service unreachable (check internet)';
+        showToast('Chrome speech recognition needs an active internet connection.');
+      } else if (event.error === 'language-not-supported') {
+        stopListening();
+        statusEl.textContent = 'Language not supported in this browser';
+        showToast('Selected speech language is not supported here.');
       } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
         statusEl.textContent = `Mic pause (${event.error})`;
       }
