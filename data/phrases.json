@@ -1,0 +1,32 @@
+[
+  {
+    "id": "phrase-1",
+    "text": "Hello, nice to meet you.",
+    "category": "Greeting",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "phrase-2",
+    "text": "Could you speak a little slower, please?",
+    "category": "Request",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "phrase-3",
+    "text": "Yes, I understand.",
+    "category": "Reply",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "phrase-4",
+    "text": "Please wait a moment while I reply.",
+    "category": "Reply",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "phrase-5",
+    "text": "Thank you for your patience.",
+    "category": "Courtesy",
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]

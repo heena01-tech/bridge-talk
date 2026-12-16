@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BridgeTalk (C2B) — Cross-Modal Communication Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard and screen-reader users -->
+  <a class="skip-link" href="#main-content">Skip to main workspace</a>
+
+  <!-- Global Sound Alert visual banner (shown when Sound Alert hears a loud sound) -->
+  <div id="global-sound-banner" class="sound-alert-banner" role="alert" aria-live="assertive" hidden>
+    <div class="sound-alert-inner">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      <div>
+        <strong id="global-sound-banner-title">Loud sound detected nearby</strong>
+        <span id="global-sound-banner-detail">Level spiked above your threshold.</span>
+      </div>
+      <button type="button" id="dismiss-sound-banner" class="btn btn-quiet">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Global toast / screen-reader announcement region -->
+  <div id="app-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="Primary navigation">
+      <div class="brand-block">
+        <!-- Hand-drawn style SVG logo mark: two meeting arcs forming a bridge -->
+        <svg class="brand-mark" viewBox="0 0 56 44" aria-hidden="true">
+          <path d="M5 33 C13 13, 27 11, 34 25" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" />
+          <path d="M22 25 C29 11, 43 13, 51 33" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round" />
+          <path d="M7 35 Q28 29 49 35" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="2 4" />
+          <circle cx="28" cy="14" r="3" fill="var(--secondary)" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+        <div>
+          <p class="brand-kicker">C&sup2;B</p>
+          <h1 class="brand-name">BridgeTalk</h1>
+        </div>
+      </div>
+
+      <!-- Mobile nav toggle -->
+      <button
+        type="button"
+        id="mobile-nav-toggle"
+        class="btn btn-outline mobile-nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-list"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span>Menu</span>
+      </button>
+
+      <nav id="nav-list" class="nav-list" aria-label="Communication modes">
+        <button type="button" class="nav-btn is-active" data-tab="listen" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+          </svg>
+          <span>Listen</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="speak">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+          </svg>
+          <span>Speak</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="conversation">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h11a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-5 4V6z" />
+            <path d="M18 10h2a2 2 0 0 1 2 2v6l-3-2h-5" />
+          </svg>
+          <span>Conversation</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="sign">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11" />
+            <path d="M11 10.5V4a1.5 1.5 0 0 1 3 0v7" />
+            <path d="M14 11V5.5a1.5 1.5 0 0 1 3 0V13" />
+            <path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5.2-3l-2.4-4.2a1.5 1.5 0 0 1 2.6-1.5L8 15" />
+          </svg>
+          <span>Sign to Text</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="text-to-sign">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7V5h16v2M12 5v14M8 19h8" />
+            <path d="M17 13l3 3-3 3" />
+          </svg>
+          <span>Text to Sign</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="see">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+            <circle cx="12" cy="12" r="2.8" />
+          </svg>
+          <span>See (Reader)</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-tab="sound-alert">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span>Sound Alert</span>
+        </button>
+
+        <button type="button" class="nav-btn nav-btn-emergency" data-tab="emergency">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l9 16H3L12 3z" />
+            <path d="M12 9v5M12 17h.01" />
+          </svg>
+          <span>Emergency</span>
+        </button>
+
+        <button type="button" class="nav-btn nav-btn-devices" data-tab="devices">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Device Check</span>
+        </button>
+      </nav>
+
+      <!-- Theme Switcher & Offline-first note at bottom of rail -->
+      <div class="rail-footer">
+        <fieldset class="theme-switcher">
+          <legend class="field-label">Paper Theme</legend>
+          <div class="theme-pills" role="group" aria-label="Color theme">
+            <button type="button" class="theme-pill is-active" data-theme-choice="paper" aria-pressed="true">Cream</button>
+            <button type="button" class="theme-pill" data-theme-choice="dark" aria-pressed="false">Charcoal</button>
+            <button type="button" class="theme-pill" data-theme-choice="high-contrast" aria-pressed="false">Contrast</button>
+          </div>
+        </fieldset>
+        <p class="rail-note">Runs locally on your laptop. No paid APIs.</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="main-workspace" tabindex="-1">
+      <!-- Top utility bar -->
+      <header class="workspace-topbar">
+        <div class="status-pill-group">
+          <span class="status-dot" id="global-status-dot" aria-hidden="true"></span>
+          <span id="global-status-line" class="status-line" aria-live="polite">Mic ready</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-compact" id="quick-device-check-btn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12M8 11l4 4 4-4M4 19h16" />
+            </svg>
+            <span>Device Check</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 1: LISTEN (Speech to Text)                                -->
+      <!-- =============================================================== -->
+      <section id="panel-listen" class="feature-panel is-active" aria-labelledby="heading-listen">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Speech to Text</p>
+            <h2 id="heading-listen">Listen</h2>
+            <p class="microcopy">Say something, I'm listening.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="listen-toggle-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+              </svg>
+              <span id="listen-toggle-label">Start Listening</span>
+            </button>
+            <p id="listen-status" class="status-line" aria-live="polite">Mic ready</p>
+          </div>
+        </div>
+
+        <div id="listen-browser-warning" class="callout callout-warn" hidden>
+          <p>Speech recognition requires Google Chrome or Microsoft Edge on desktop. Other features still work normally.</p>
+        </div>
+
+        <div class="asym-grid asym-listen">
+          <!-- Primary Caption Canvas -->
+          <div class="paper-sheet caption-sheet">
+            <div class="sheet-toolbar">
+              <label class="inline-control" for="listen-language">
+                <span>Language</span>
+                <select id="listen-language" class="input-select">
+                  <option value="en-US">English (US)</option>
+                  <option value="en-IN">English (India)</option>
+                  <option value="hi-IN">Hindi (हिन्दी)</option>
+                  <option value="te-IN">Telugu (తెలుగు)</option>
+                  <option value="es-ES">Spanish (Español)</option>
+                </select>
+              </label>
+
+              <label class="inline-control" for="listen-font-size">
+                <span>Text size (<output id="listen-font-output">24px</output>)</span>
+                <input id="listen-font-size" type="range" min="18" max="44" value="24" />
+              </label>
+
+              <label class="checkbox-control">
+                <input id="listen-autorestart" type="checkbox" checked />
+                <span>Auto-restart</span>
+              </label>
+            </div>
+
+            <div
+              id="listen-transcript-box"
+              class="transcript-box"
+              role="region"
+              aria-label="Live captions"
+              aria-live="polite"
+              tabindex="0"
+            >
+              <p class="placeholder-note" id="listen-placeholder">
+                Press "Start Listening" and speak naturally. Live words appear here.
+              </p>
+              <div id="listen-final-text" class="transcript-final"></div>
+              <div id="listen-interim-text" class="transcript-interim"></div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="listen-copy-btn" class="btn btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy</span>
+              </button>
+              <button type="button" id="listen-download-btn" class="btn btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+                </svg>
+                <span>Download .txt</span>
+              </button>
+              <button type="button" id="listen-save-btn" class="btn btn-secondary">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <path d="M17 21v-8H7v8M7 3v5h8" />
+                </svg>
+                <span>Save Session</span>
+              </button>
+              <button type="button" id="listen-clear-btn" class="btn btn-quiet">Clear</button>
+            </div>
+          </div>
+
+          <!-- Saved Listen Sessions Sidebar -->
+          <aside class="paper-sheet side-sheet" aria-labelledby="listen-saved-heading">
+            <h3 id="listen-saved-heading">Saved Listen Sessions</h3>
+            <p class="helper-text">Saved transcripts live in your local <code>/data</code> folder.</p>
+            <ul id="listen-sessions-list" class="saved-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 2: SPEAK (Text to Speech)                                 -->
+      <!-- =============================================================== -->
+      <section id="panel-speak" class="feature-panel" aria-labelledby="heading-speak" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Text to Speech</p>
+            <h2 id="heading-speak">Speak</h2>
+            <p class="microcopy">Type a thought, and I will voice it clearly.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="speak-play-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              </svg>
+              <span>Speak Aloud</span>
+            </button>
+            <p id="speak-status" class="status-line" aria-live="polite">Speaker ready</p>
+          </div>
+        </div>
+
+        <div class="asym-grid asym-speak">
+          <div class="paper-sheet">
+            <label class="field-label" for="speak-textarea">Message to speak aloud</label>
+            <textarea
+              id="speak-textarea"
+              class="input-textarea"
+              rows="5"
+              placeholder="Write what you want to say..."
+            ></textarea>
+
+            <div class="controls-grid">
+              <label class="field-stack" for="speak-voice">
+                <span class="field-label">Voice</span>
+                <select id="speak-voice" class="input-select"></select>
+              </label>
+
+              <label class="field-stack" for="speak-rate">
+                <span class="field-label">Speed (<output id="speak-rate-out">1.0x</output>)</span>
+                <input id="speak-rate" type="range" min="0.5" max="2" step="0.1" value="1" />
+              </label>
+
+              <label class="field-stack" for="speak-pitch">
+                <span class="field-label">Pitch (<output id="speak-pitch-out">1.0</output>)</span>
+                <input id="speak-pitch" type="range" min="0.5" max="2" step="0.1" value="1" />
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="speak-pause-btn" class="btn btn-outline">Pause</button>
+              <button type="button" id="speak-resume-btn" class="btn btn-outline">Resume</button>
+              <button type="button" id="speak-stop-btn" class="btn btn-quiet">Stop</button>
+              <button type="button" id="speak-clear-btn" class="btn btn-quiet">Clear Text</button>
+            </div>
+          </div>
+
+          <!-- Quick Phrases Manager -->
+          <aside class="paper-sheet side-sheet" aria-labelledby="speak-phrases-heading">
+            <h3 id="speak-phrases-heading">Quick Phrases</h3>
+            <p class="helper-text">Tap a phrase to speak it right away, or edit your library.</p>
+
+            <form id="phrase-form" class="phrase-form">
+              <input type="hidden" id="phrase-edit-id" value="" />
+              <label class="sr-only" for="phrase-text-input">Quick phrase text</label>
+              <input
+                id="phrase-text-input"
+                type="text"
+                class="input-text"
+                placeholder="Add a new quick phrase..."
+                maxlength="300"
+                required
+              />
+              <div class="phrase-form-row">
+                <label class="sr-only" for="phrase-category-input">Category</label>
+                <input
+                  id="phrase-category-input"
+                  type="text"
+                  class="input-text"
+                  placeholder="Category (e.g. Greeting)"
+                  maxlength="40"
+                />
+                <button type="submit" id="phrase-submit-btn" class="btn btn-secondary">Add Phrase</button>
+                <button type="button" id="phrase-cancel-edit-btn" class="btn btn-quiet" hidden>Cancel</button>
+              </div>
+            </form>
+
+            <ul id="speak-phrases-list" class="phrase-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 3: CONVERSATION MODE (Two people on one laptop)           -->
+      <!-- =============================================================== -->
+      <section id="panel-conversation" class="feature-panel" aria-labelledby="heading-conversation" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Two People, One Laptop</p>
+            <h2 id="heading-conversation">Conversation Mode</h2>
+            <p class="microcopy">Sit side by side. One speaks into captions; the other types into speech.</p>
+          </div>
+          <div class="panel-header-action">
+            <div class="action-row">
+              <button type="button" id="conv-swap-btn" class="btn btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 7h11l-3-3M17 17H6l3 3" />
+                </svg>
+                <span>Swap Sides</span>
+              </button>
+              <button type="button" id="conv-save-btn" class="btn btn-secondary">Save Chat</button>
+              <button type="button" id="conv-export-btn" class="btn btn-outline">Export .txt</button>
+              <button type="button" id="conv-clear-btn" class="btn btn-quiet">Clear</button>
+            </div>
+            <p id="conv-status" class="status-line" aria-live="polite">Conversation ready</p>
+          </div>
+        </div>
+
+        <div id="conv-split-grid" class="conv-split-grid">
+          <!-- Person A Speaks -->
+          <div id="conv-side-a" class="paper-sheet conv-side conv-side-a">
+            <div class="conv-side-head">
+              <div>
+                <span class="badge badge-green">Side 1</span>
+                <h3>Person A speaks</h3>
+              </div>
+              <label class="sr-only" for="conv-lang">Speech language</label>
+              <select id="conv-lang" class="input-select">
+                <option value="en-US">English (US)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="te-IN">Telugu</option>
+                <option value="es-ES">Spanish</option>
+              </select>
+            </div>
+
+            <button type="button" id="conv-mic-btn" class="btn btn-primary btn-wide">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+              </svg>
+              <span id="conv-mic-label">Start Person A Mic</span>
+            </button>
+
+            <div class="conv-live-box" aria-live="polite">
+              <p class="helper-text">Live spoken words:</p>
+              <p id="conv-live-caption" class="conv-live-caption">Waiting for speech…</p>
+            </div>
+          </div>
+
+          <!-- Person B Types -->
+          <div id="conv-side-b" class="paper-sheet conv-side conv-side-b">
+            <div class="conv-side-head">
+              <div>
+                <span class="badge badge-terracotta">Side 2</span>
+                <h3>Person B types</h3>
+              </div>
+            </div>
+
+            <label class="sr-only" for="conv-type-input">Type reply to speak aloud</label>
+            <textarea
+              id="conv-type-input"
+              class="input-textarea"
+              rows="3"
+              placeholder="Type a reply and press Speak Reply (or Ctrl+Enter)..."
+            ></textarea>
+
+            <div class="action-row">
+              <button type="button" id="conv-speak-btn" class="btn btn-accent">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5L6 9H3v6h3l5 4V5z" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                </svg>
+                <span>Speak Reply</span>
+              </button>
+            </div>
+
+            <div>
+              <p class="field-label">Quick-reply phrases</p>
+              <div id="conv-quick-replies" class="chip-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat-style History & Saved Conversations -->
+        <div class="asym-grid asym-conv-history">
+          <div class="paper-sheet">
+            <h3>Conversation Transcript</h3>
+            <ul id="conv-history-log" class="chat-log" aria-live="polite"></ul>
+          </div>
+
+          <aside class="paper-sheet side-sheet">
+            <h3>Saved Conversations</h3>
+            <ul id="conv-saved-list" class="saved-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 4: SIGN TO TEXT AND SOUND                                 -->
+      <!-- =============================================================== -->
+      <section id="panel-sign" class="feature-panel" aria-labelledby="heading-sign" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Camera Hand Recognition</p>
+            <h2 id="heading-sign">Sign to Text &amp; Sound</h2>
+            <p class="microcopy">Hold a sign steady for 0.6 seconds to add it to your sentence.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="sign-camera-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" />
+              </svg>
+              <span id="sign-camera-label">Start Sign Camera</span>
+            </button>
+            <p id="sign-status" class="status-line" aria-live="polite">Camera off</p>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <p><strong>Honest scope:</strong> Recognises simple signs and signs you teach. It is not full sign language translation.</p>
+        </div>
+
+        <div class="asym-grid asym-sign">
+          <!-- Webcam + Landmark Canvas + Sentence Builder -->
+          <div class="paper-sheet">
+            <div class="video-stage">
+              <video id="sign-video" autoplay muted playsinline></video>
+              <canvas id="sign-overlay" aria-label="Hand landmark overlay"></canvas>
+              <div id="sign-video-placeholder" class="video-placeholder">
+                Camera is off. Click "Start Sign Camera" to load the MediaPipe hand model.
+              </div>
+            </div>
+
+            <div class="sign-readout-bar">
+              <div>
+                <span class="field-label">Detected right now</span>
+                <p id="sign-current-word" class="sign-current-word">—</p>
+              </div>
+              <div class="hold-meter-wrap">
+                <span class="field-label">Hold steady (0.6s)</span>
+                <div class="meter-track" aria-hidden="true">
+                  <div id="sign-hold-fill" class="meter-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sentence-builder">
+              <label class="field-label" for="sign-sentence-output">Built sentence</label>
+              <div id="sign-sentence-output" class="sentence-box" aria-live="polite">
+                No signs added yet.
+              </div>
+              <div class="action-row">
+                <button type="button" id="sign-speak-btn" class="btn btn-secondary">Speak Sentence</button>
+                <button type="button" id="sign-undo-btn" class="btn btn-outline">Undo</button>
+                <button type="button" id="sign-clear-btn" class="btn btn-quiet">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Teach a Sign + Built-in Sign Guide -->
+          <aside class="paper-sheet side-sheet">
+            <h3>Teach a Sign</h3>
+            <p class="helper-text">
+              Type a word, hold your hand in view, and press &amp; hold the record button to capture ~20 samples.
+            </p>
+            <label class="field-stack" for="teach-word-input">
+              <span class="field-label">Word or phrase</span>
+              <input id="teach-word-input" type="text" class="input-text" placeholder="e.g. Water, Help, Thanks" maxlength="60" />
+            </label>
+
+            <div class="teach-record-box">
+              <button type="button" id="teach-record-btn" class="btn btn-accent btn-wide">
+                Hold to Record Samples
+              </button>
+              <p id="teach-record-status" class="helper-text" aria-live="polite">Recorded 0 / 20 samples</p>
+            </div>
+
+            <div class="divider"></div>
+            <h4>Your Taught Signs</h4>
+            <ul id="taught-signs-list" class="saved-list"></ul>
+
+            <div class="divider"></div>
+            <h4>Built-in Gestures</h4>
+            <ul class="builtin-sign-list">
+              <li><strong>Thumb Up</strong> = Yes</li>
+              <li><strong>Thumb Down</strong> = No</li>
+              <li><strong>Open Palm</strong> = Hello</li>
+              <li><strong>Victory</strong> = Peace</li>
+              <li><strong>Pointing Up</strong> = Wait</li>
+              <li><strong>Closed Fist</strong> = Stop</li>
+              <li><strong>I Love You</strong> = I love you</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 5: TEXT TO SIGN                                           -->
+      <!-- =============================================================== -->
+      <section id="panel-text-to-sign" class="feature-panel" aria-labelledby="heading-text-to-sign" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Animated Hand Skeleton</p>
+            <h2 id="heading-text-to-sign">Text to Sign</h2>
+            <p class="microcopy">Replay signs you taught as an animated hand skeleton.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="t2s-play-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Play Signs</span>
+            </button>
+            <p id="t2s-status" class="status-line" aria-live="polite">Ready to replay taught signs</p>
+          </div>
+        </div>
+
+        <div class="asym-grid asym-t2s">
+          <div class="paper-sheet">
+            <label class="field-label" for="t2s-input">Enter a word or sentence</label>
+            <div class="inline-form-row">
+              <input id="t2s-input" type="text" class="input-text" placeholder="Type words from your taught signs..." />
+              <button type="button" id="t2s-stop-btn" class="btn btn-outline">Stop</button>
+            </div>
+
+            <div class="skeleton-stage">
+              <canvas id="t2s-canvas" width="520" height="360" aria-label="Animated hand skeleton replay"></canvas>
+              <p id="t2s-now-playing" class="t2s-word-banner" aria-live="polite">Waiting for words…</p>
+            </div>
+          </div>
+
+          <aside class="paper-sheet side-sheet">
+            <h3>Word Match Check</h3>
+            <p class="helper-text">Known words animate in order. Missing words offer a shortcut to teach them.</p>
+            <div id="t2s-word-tokens" class="word-token-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 6: SEE (Text Reader for Blind Users)                      -->
+      <!-- =============================================================== -->
+      <section id="panel-see" class="feature-panel" aria-labelledby="heading-see" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Camera &amp; Image Text Reader</p>
+            <h2 id="heading-see">See (Text Reader)</h2>
+            <p class="microcopy">Voice-first reader. Capture printed text or upload an image to hear it aloud.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="see-capture-read-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+                <circle cx="12" cy="12" r="2.8" />
+              </svg>
+              <span>Capture &amp; Read Aloud</span>
+            </button>
+            <p id="see-status" class="status-line" aria-live="assertive">Camera off</p>
+          </div>
+        </div>
+
+        <div class="asym-grid asym-see">
+          <div class="paper-sheet">
+            <div class="action-row">
+              <button type="button" id="see-camera-toggle-btn" class="btn btn-outline">Start Camera</button>
+              <label class="btn btn-secondary file-btn" for="see-upload-input">
+                <span>Upload Image</span>
+                <input id="see-upload-input" type="file" accept="image/*" class="sr-only" />
+              </label>
+              <button type="button" id="see-voice-guide-btn" class="btn btn-quiet">Hear Voice Instructions</button>
+            </div>
+
+            <div class="video-stage see-stage">
+              <video id="see-video" autoplay muted playsinline></video>
+              <img id="see-preview-img" alt="Selected image for text reading" hidden />
+              <canvas id="see-capture-canvas" hidden></canvas>
+              <div id="see-placeholder" class="video-placeholder">
+                Start the camera or upload a photo of a sign, page, or label.
+              </div>
+            </div>
+          </div>
+
+          <aside class="paper-sheet side-sheet" aria-labelledby="see-output-heading">
+            <h3 id="see-output-heading">Extracted Text</h3>
+            <div
+              id="see-result-text"
+              class="see-result-box"
+              role="region"
+              aria-label="Recognized text"
+              aria-live="polite"
+              tabindex="0"
+            >
+              No text read yet.
+            </div>
+            <div class="action-row">
+              <button type="button" id="see-read-again-btn" class="btn btn-primary">Read Again</button>
+              <button type="button" id="see-stop-speech-btn" class="btn btn-outline">Stop Reading</button>
+              <button type="button" id="see-copy-btn" class="btn btn-quiet">Copy Text</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 7: SOUND ALERT                                            -->
+      <!-- =============================================================== -->
+      <section id="panel-sound-alert" class="feature-panel" aria-labelledby="heading-sound-alert" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Environmental Sound Watch</p>
+            <h2 id="heading-sound-alert">Sound Alert</h2>
+            <p class="microcopy">Watches room volume for doorbells, knocks, or alarms and flashes a banner.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="sound-alert-toggle-btn" class="btn btn-primary btn-hero">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="sound-alert-toggle-label">Start Sound Watch</span>
+            </button>
+            <p id="sound-alert-status" class="status-line" aria-live="polite">Sound watch off</p>
+          </div>
+        </div>
+
+        <div class="asym-grid asym-sound">
+          <div class="paper-sheet">
+            <label class="field-stack" for="sound-sensitivity">
+              <span class="field-label">
+                Sensitivity (<output id="sound-sensitivity-out">60</output>% — higher triggers on softer sounds)
+              </span>
+              <input id="sound-sensitivity" type="range" min="15" max="95" value="60" />
+            </label>
+
+            <div class="meter-block">
+              <div class="meter-label-row">
+                <span>Live Room Sound Level</span>
+                <span id="sound-level-pct">0%</span>
+              </div>
+              <div class="meter-track meter-track-tall">
+                <div id="sound-level-fill" class="meter-fill"></div>
+                <div id="sound-threshold-marker" class="meter-threshold"></div>
+              </div>
+              <p class="helper-text">The dark marker shows the trigger threshold.</p>
+            </div>
+          </div>
+
+          <aside class="paper-sheet side-sheet">
+            <h3>Recent Loud Sound Log</h3>
+            <ul id="sound-alert-log" class="saved-list" aria-live="polite"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 8: EMERGENCY & MEDICAL ID                                 -->
+      <!-- =============================================================== -->
+      <section id="panel-emergency" class="feature-panel" aria-labelledby="heading-emergency" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Urgent Communication &amp; Safety</p>
+            <h2 id="heading-emergency">Emergency &amp; Medical ID</h2>
+            <p class="microcopy">Tap a card to flash &amp; speak an urgent message, or hold SOS for 2 seconds.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="sos-hold-btn" class="btn btn-accent btn-sos">
+              <span id="sos-btn-label">HOLD 2s FOR SOS ALARM</span>
+              <span id="sos-progress-bar" class="sos-progress" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="sos-stop-btn" class="btn btn-outline" hidden>Stop Alarm</button>
+            <p id="emergency-status" class="status-line" aria-live="polite">Emergency tools ready</p>
+          </div>
+        </div>
+
+        <!-- GPS Share Box (shown when SOS triggers or requested) -->
+        <div id="sos-gps-box" class="callout callout-warn" hidden>
+          <p id="sos-gps-message"></p>
+          <div class="action-row">
+            <button type="button" id="sos-copy-gps-btn" class="btn btn-outline">Copy SOS Message</button>
+          </div>
+        </div>
+
+        <!-- Six Emergency Cards -->
+        <div class="emergency-grid" role="group" aria-label="Emergency communication cards">
+          <button type="button" class="emergency-card" data-emergency-title="I am deaf" data-emergency-speech="I am deaf. Please face me, speak clearly, or write your message.">
+            <span class="emergency-card-title">I am deaf</span>
+            <span class="emergency-card-sub">Please face me or write</span>
+          </button>
+          <button type="button" class="emergency-card" data-emergency-title="I cannot speak" data-emergency-speech="I cannot speak. Please read my screen as I type or sign.">
+            <span class="emergency-card-title">I cannot speak</span>
+            <span class="emergency-card-sub">Please read my screen</span>
+          </button>
+          <button type="button" class="emergency-card" data-emergency-title="I am blind" data-emergency-speech="I am blind or have low vision. Please speak clearly and guide me.">
+            <span class="emergency-card-title">I am blind</span>
+            <span class="emergency-card-sub">Please guide me verbally</span>
+          </button>
+          <button type="button" class="emergency-card emergency-card-urgent" data-emergency-title="Call an ambulance" data-emergency-speech="Medical emergency. Please call an ambulance right away.">
+            <span class="emergency-card-title">Call an ambulance</span>
+            <span class="emergency-card-sub">Urgent medical help needed</span>
+          </button>
+          <button type="button" class="emergency-card emergency-card-urgent" data-emergency-title="Danger" data-emergency-speech="Danger! I need immediate help.">
+            <span class="emergency-card-title">Danger</span>
+            <span class="emergency-card-sub">Immediate help needed</span>
+          </button>
+          <button type="button" class="emergency-card" data-emergency-title="I am lost" data-emergency-speech="I am lost. Please help me contact my emergency contact or find safety.">
+            <span class="emergency-card-title">I am lost</span>
+            <span class="emergency-card-sub">Help me reach my contact</span>
+          </button>
+        </div>
+
+        <!-- Medical ID Form + QR Code -->
+        <div class="asym-grid asym-medical">
+          <form id="medical-form" class="paper-sheet">
+            <h3>Medical ID</h3>
+            <p class="helper-text">Saved locally in <code>/data/medical.json</code> and encoded into your QR card.</p>
+            <div class="medical-fields">
+              <label class="field-stack" for="med-name">
+                <span class="field-label">Full Name</span>
+                <input id="med-name" type="text" class="input-text" maxlength="100" />
+              </label>
+              <label class="field-stack" for="med-blood">
+                <span class="field-label">Blood Type</span>
+                <input id="med-blood" type="text" class="input-text" placeholder="e.g. O+" maxlength="20" />
+              </label>
+              <label class="field-stack" for="med-allergies">
+                <span class="field-label">Allergies</span>
+                <input id="med-allergies" type="text" class="input-text" placeholder="e.g. Penicillin, Peanuts" maxlength="300" />
+              </label>
+              <label class="field-stack" for="med-meds">
+                <span class="field-label">Medications</span>
+                <input id="med-meds" type="text" class="input-text" maxlength="300" />
+              </label>
+              <label class="field-stack" for="med-conditions">
+                <span class="field-label">Medical Conditions</span>
+                <input id="med-conditions" type="text" class="input-text" maxlength="300" />
+              </label>
+              <label class="field-stack" for="med-contact-name">
+                <span class="field-label">Emergency Contact Name</span>
+                <input id="med-contact-name" type="text" class="input-text" maxlength="100" />
+              </label>
+              <label class="field-stack" for="med-contact-phone">
+                <span class="field-label">Emergency Contact Phone</span>
+                <input id="med-contact-phone" type="tel" class="input-text" maxlength="40" />
+              </label>
+              <label class="field-stack" for="med-notes">
+                <span class="field-label">Additional Notes</span>
+                <input id="med-notes" type="text" class="input-text" maxlength="400" />
+              </label>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">Save Medical ID &amp; Update QR</button>
+            </div>
+          </form>
+
+          <aside class="paper-sheet side-sheet qr-sheet">
+            <h3>Medical ID QR Code</h3>
+            <p class="helper-text">First responders can scan this code with any phone camera.</p>
+            <div class="qr-frame">
+              <canvas id="medical-qr-canvas" width="220" height="220" aria-label="Medical ID QR Code"></canvas>
+            </div>
+            <p id="medical-qr-caption" class="helper-text">Fill in your Medical ID and save to generate QR.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- PANEL 9: DEVICE CHECK                                           -->
+      <!-- =============================================================== -->
+      <section id="panel-devices" class="feature-panel" aria-labelledby="heading-devices" hidden>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Hardware &amp; Permissions</p>
+            <h2 id="heading-devices">Device Check</h2>
+            <p class="microcopy">Test your laptop microphone, camera, and speaker before starting.</p>
+          </div>
+          <div class="panel-header-action">
+            <button type="button" id="dev-refresh-btn" class="btn btn-primary">Refresh Devices</button>
+            <p id="dev-status" class="status-line" aria-live="polite">Checking permissions…</p>
+          </div>
+        </div>
+
+        <div id="dev-fix-callout" class="callout callout-warn" hidden>
+          <p id="dev-fix-message"></p>
+        </div>
+
+        <div class="asym-grid asym-devices">
+          <div class="paper-sheet">
+            <h3>Microphone &amp; Speaker</h3>
+            <div class="perm-row">
+              <span class="perm-pill">Mic permission: <strong id="perm-mic-state">checking…</strong></span>
+              <span class="perm-pill">Camera permission: <strong id="perm-cam-state">checking…</strong></span>
+            </div>
+
+            <label class="field-stack" for="dev-mic-select">
+              <span class="field-label">Choose Microphone</span>
+              <select id="dev-mic-select" class="input-select"></select>
+            </label>
+
+            <div class="action-row">
+              <button type="button" id="dev-mic-test-btn" class="btn btn-secondary">Start Mic Meter</button>
+              <button type="button" id="dev-speaker-test-btn" class="btn btn-outline">Test Speaker</button>
+            </div>
+
+            <div class="meter-block">
+              <div class="meter-label-row">
+                <span>Live Microphone Level</span>
+                <span id="dev-mic-pct">0%</span>
+              </div>
+              <div class="meter-track">
+                <div id="dev-mic-meter-fill" class="meter-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-sheet">
+            <h3>Laptop Camera</h3>
+            <label class="field-stack" for="dev-cam-select">
+              <span class="field-label">Choose Camera</span>
+              <select id="dev-cam-select" class="input-select"></select>
+            </label>
+
+            <div class="action-row">
+              <button type="button" id="dev-cam-test-btn" class="btn btn-secondary">Start Camera Preview</button>
+            </div>
+
+            <div class="video-stage dev-video-stage">
+              <video id="dev-cam-video" autoplay muted playsinline></video>
+              <div id="dev-cam-placeholder" class="video-placeholder">
+                Camera preview off.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Emergency Full-Attention Modal -->
+  <div
+    id="emergency-modal"
+    class="emergency-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="emergency-modal-title"
+    hidden
+  >
+    <div class="emergency-modal-card" id="emergency-modal-card">
+      <p class="eyebrow">Emergency Alert — Repeating voice every 7 seconds</p>
+      <h2 id="emergency-modal-title" class="emergency-modal-title">Emergency</h2>
+      <p id="emergency-modal-speech" class="emergency-modal-body"></p>
+      <div class="action-row">
+        <button type="button" id="emergency-modal-speak-now" class="btn btn-secondary">Speak Now</button>
+        <button type="button" id="emergency-modal-close" class="btn btn-primary">Close Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional CDN helper for QR code generation (fails gracefully if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

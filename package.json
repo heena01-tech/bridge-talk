@@ -1,0 +1,22 @@
+{
+  "name": "bridgetalk",
+  "version": "1.0.0",
+  "description": "C2B - Cross-Modal Communication Bridge (BridgeTalk): free local accessibility app for deaf, mute, and blind communication.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "accessibility",
+    "aac",
+    "speech-to-text",
+    "text-to-speech",
+    "sign-recognition",
+    "ocr"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
