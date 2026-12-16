@@ -48,6 +48,7 @@
         <div>
           <p class="brand-kicker">C&sup2;B</p>
           <h1 class="brand-name">BridgeTalk</h1>
+          <p class="brand-tagline">Breaking Communication Barriers, Connecting Every Voice.</p>
         </div>
       </div>
 
@@ -141,16 +142,8 @@
         </button>
       </nav>
 
-      <!-- Theme Switcher & Offline-first note at bottom of rail -->
+      <!-- Offline-first note at bottom of rail -->
       <div class="rail-footer">
-        <fieldset class="theme-switcher">
-          <legend class="field-label">Paper Theme</legend>
-          <div class="theme-pills" role="group" aria-label="Color theme">
-            <button type="button" class="theme-pill is-active" data-theme-choice="paper" aria-pressed="true">Cream</button>
-            <button type="button" class="theme-pill" data-theme-choice="dark" aria-pressed="false">Charcoal</button>
-            <button type="button" class="theme-pill" data-theme-choice="high-contrast" aria-pressed="false">Contrast</button>
-          </div>
-        </fieldset>
         <p class="rail-note">Runs locally on your laptop. No paid APIs.</p>
       </div>
     </aside>
@@ -169,6 +162,25 @@
               <path d="M12 3v12M8 11l4 4 4-4M4 19h16" />
             </svg>
             <span>Device Check</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline btn-compact theme-toggle-btn"
+            id="theme-toggle-btn"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Light mode (click for dark)"
+          >
+            <!-- Sun icon shown in light mode -->
+            <svg id="theme-icon-sun" class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <!-- Moon icon shown in dark mode -->
+            <svg id="theme-icon-moon" class="icon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span id="theme-toggle-label">Light</span>
           </button>
         </div>
       </header>
@@ -731,30 +743,55 @@
       </section>
 
       <!-- =============================================================== -->
-      <!-- PANEL 8: EMERGENCY & MEDICAL ID                                 -->
+      <!-- PANEL 8: EMERGENCY                                              -->
       <!-- =============================================================== -->
       <section id="panel-emergency" class="feature-panel" aria-labelledby="heading-emergency" hidden>
         <div class="panel-header">
           <div>
             <p class="eyebrow">Urgent Communication &amp; Safety</p>
-            <h2 id="heading-emergency">Emergency &amp; Medical ID</h2>
-            <p class="microcopy">Tap a card to flash &amp; speak an urgent message, or hold SOS for 2 seconds.</p>
+            <h2 id="heading-emergency">Emergency</h2>
+            <p class="microcopy">Tap a card to flash &amp; speak an urgent message, share your current location, or hold SOS for 2 seconds.</p>
           </div>
           <div class="panel-header-action">
-            <button type="button" id="sos-hold-btn" class="btn btn-accent btn-sos">
-              <span id="sos-btn-label">HOLD 2s FOR SOS ALARM</span>
-              <span id="sos-progress-bar" class="sos-progress" aria-hidden="true"></span>
-            </button>
-            <button type="button" id="sos-stop-btn" class="btn btn-outline" hidden>Stop Alarm</button>
+            <div class="emergency-top-actions">
+              <button type="button" id="sos-share-location-btn" class="btn btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+                  <circle cx="12" cy="11" r="2.2" />
+                </svg>
+                <span>Share Current Location</span>
+              </button>
+              <button type="button" id="sos-hold-btn" class="btn btn-accent btn-sos">
+                <span id="sos-btn-label">HOLD 2s FOR SOS ALARM</span>
+                <span id="sos-progress-bar" class="sos-progress" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="sos-stop-btn" class="btn btn-outline" hidden>Stop Alarm</button>
+            </div>
             <p id="emergency-status" class="status-line" aria-live="polite">Emergency tools ready</p>
           </div>
         </div>
 
-        <!-- GPS Share Box (shown when SOS triggers or requested) -->
-        <div id="sos-gps-box" class="callout callout-warn" hidden>
+        <!-- One-time Current Location & Registered Contacts Share Box -->
+        <div id="sos-gps-box" class="callout callout-warn sos-gps-panel" hidden>
+          <p class="field-label">Current Location Message (one-time snapshot)</p>
           <p id="sos-gps-message"></p>
           <div class="action-row">
-            <button type="button" id="sos-copy-gps-btn" class="btn btn-outline">Copy SOS Message</button>
+            <button type="button" id="sos-copy-gps-btn" class="btn btn-outline">Copy Location Message</button>
+            <button type="button" id="sos-device-share-btn" class="btn btn-secondary">Share via Device</button>
+          </div>
+
+          <div class="sos-contacts-share">
+            <p class="field-label">Send to Registered Emergency Contacts</p>
+            <div id="sos-contacts-share-list" class="sos-contacts-list"></div>
+          </div>
+
+          <!-- Explicit confirmation prompt before opening SMS / WhatsApp -->
+          <div id="sos-send-confirm" class="sos-confirm-box" role="alertdialog" aria-labelledby="sos-confirm-text" hidden>
+            <p id="sos-confirm-text"></p>
+            <div class="action-row">
+              <a id="sos-confirm-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Confirm &amp; Open</a>
+              <button type="button" id="sos-confirm-cancel" class="btn btn-quiet">Cancel</button>
+            </div>
           </div>
         </div>
 
@@ -786,11 +823,11 @@
           </button>
         </div>
 
-        <!-- Medical ID Form + QR Code -->
+        <!-- Medical ID & Personal Details Form + QR Code -->
         <div class="asym-grid asym-medical">
           <form id="medical-form" class="paper-sheet">
-            <h3>Medical ID</h3>
-            <p class="helper-text">Saved locally in <code>/data/medical.json</code> and encoded into your QR card.</p>
+            <h3>Medical ID &amp; Personal Details</h3>
+            <p class="helper-text">Saved locally in <code>/data/medical.json</code> for your Medical ID report and QR card.</p>
             <div class="medical-fields">
               <label class="field-stack" for="med-name">
                 <span class="field-label">Full Name</span>
@@ -799,6 +836,22 @@
               <label class="field-stack" for="med-blood">
                 <span class="field-label">Blood Type</span>
                 <input id="med-blood" type="text" class="input-text" placeholder="e.g. O+" maxlength="20" />
+              </label>
+              <label class="field-stack" for="med-dob">
+                <span class="field-label">Date of Birth / Age</span>
+                <input id="med-dob" type="text" class="input-text" placeholder="e.g. 1998-05-14 or 28 yrs" maxlength="40" />
+              </label>
+              <label class="field-stack" for="med-language">
+                <span class="field-label">Preferred Language / Communication</span>
+                <input id="med-language" type="text" class="input-text" placeholder="e.g. English, Sign, Written text" maxlength="80" />
+              </label>
+              <label class="field-stack" for="med-accessibility">
+                <span class="field-label">Accessibility Needs</span>
+                <input id="med-accessibility" type="text" class="input-text" placeholder="e.g. Deaf, Non-speaking, Low vision" maxlength="160" />
+              </label>
+              <label class="field-stack" for="med-address">
+                <span class="field-label">Home Address / Area</span>
+                <input id="med-address" type="text" class="input-text" placeholder="Street, area, or nearby landmark" maxlength="240" />
               </label>
               <label class="field-stack" for="med-allergies">
                 <span class="field-label">Allergies</span>
@@ -812,19 +865,33 @@
                 <span class="field-label">Medical Conditions</span>
                 <input id="med-conditions" type="text" class="input-text" maxlength="300" />
               </label>
-              <label class="field-stack" for="med-contact-name">
-                <span class="field-label">Emergency Contact Name</span>
-                <input id="med-contact-name" type="text" class="input-text" maxlength="100" />
-              </label>
-              <label class="field-stack" for="med-contact-phone">
-                <span class="field-label">Emergency Contact Phone</span>
-                <input id="med-contact-phone" type="tel" class="input-text" maxlength="40" />
-              </label>
               <label class="field-stack" for="med-notes">
                 <span class="field-label">Additional Notes</span>
                 <input id="med-notes" type="text" class="input-text" maxlength="400" />
               </label>
+              <label class="field-stack" for="med-contact-name">
+                <span class="field-label">Primary Emergency Contact Name</span>
+                <input id="med-contact-name" type="text" class="input-text" maxlength="100" />
+              </label>
+              <label class="field-stack" for="med-contact-phone">
+                <span class="field-label">Primary Emergency Contact Phone</span>
+                <input id="med-contact-phone" type="tel" class="input-text" placeholder="Include country code for WhatsApp, e.g. +91..." maxlength="40" />
+              </label>
+              <label class="field-stack" for="med-contact2-name">
+                <span class="field-label">Secondary Emergency Contact Name</span>
+                <input id="med-contact2-name" type="text" class="input-text" maxlength="100" />
+              </label>
+              <label class="field-stack" for="med-contact2-phone">
+                <span class="field-label">Secondary Emergency Contact Phone</span>
+                <input id="med-contact2-phone" type="tel" class="input-text" placeholder="e.g. +91..." maxlength="40" />
+              </label>
             </div>
+
+            <label class="checkbox-control qr-optin-row" for="med-include-personal-qr">
+              <input id="med-include-personal-qr" type="checkbox" />
+              <span>Include additional personal details (DOB, address, language, accessibility, secondary contact) in QR code</span>
+            </label>
+
             <div class="action-row">
               <button type="submit" class="btn btn-primary">Save Medical ID &amp; Update QR</button>
             </div>
